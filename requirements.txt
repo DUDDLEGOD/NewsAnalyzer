@@ -1,0 +1,59 @@
+# --- Core Framework ---
+Django>=5.0,<6.0
+
+# --- Async Web & HTTP ---
+aiohttp>=3.9.0
+requests>=2.31.0
+
+# --- Scraping & Parsing ---
+newspaper3k>=0.2.8
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+lxml_html_clean>=0.4.0
+
+# --- Language Detection ---
+langdetect>=1.0.9
+
+# --- NLP & Text Analysis ---
+spacy>=3.7.0
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
+textblob>=0.17.1
+rake-nltk>=1.0.6
+nltk>=3.8.1
+
+# --- OCR & Image Processing ---
+pytesseract>=0.3.10
+opencv-python-headless>=4.9.0.80
+numpy>=1.26.0
+
+# --- Super-Resolution / Image Enhancement ---
+realesrgan>=0.3.0
+basicsr>=1.4.2
+torch>=2.2.0
+torchvision>=0.17.0
+torchaudio>=2.2.0
+
+# --- Database / ORM Helpers ---
+sqlite-utils>=3.36.0
+
+# --- Fact-Check Integrations ---
+google-api-python-client>=2.127.0
+wikipedia-api>=0.6.0
+
+# --- Dev Tools ---
+python-dotenv>=1.0.1
+black>=24.3.0
+flake8>=6.1.0
+ipython>=8.22.0
+
+# For API support
+djangorestframework>=3.15.0
+
+# For Celery background tasks
+celery>=5.3.0
+redis>=5.0.0
+
+# For semantic search and embeddings
+sentence-transformers>=3.0.0
+faiss-cpu>=1.7.4
+transformers>=4.40.0

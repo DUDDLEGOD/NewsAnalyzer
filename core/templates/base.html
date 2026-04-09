@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+
+  <title>{% block title_tag %}Home{% endblock title_tag %} | News Analysis</title>
+
+  <meta name="description" content="{% block meta_description %}A platform for insightful news analysis and data-driven trends.{% endblock meta_description %}">
+
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=3.0">
+
+
+
+  {% block extra_head %}{% endblock %}
+</head>
+
+<body class="site-root">
+
+  <a class="skip-to-main" href="#main">Skip to main content</a>
+
+  <div class="bg-anim" aria-hidden="true">
+    <div class="bg-blob bg-blob--1"></div>
+    <div class="bg-blob bg-blob--2"></div>
+    <div class="bg-blob bg-blob--3"></div>
+  </div>
+
+  <header class="site-header">
+    <div class="site-header__inner container">
+      <a class="brand" href="{% url 'home' %}">
+        <img class="brand__logo" src="{% static 'core/img/logo.png' %}" alt="News Analysis logo">
+      </a>
+
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="site-nav__link" href="{% url 'dashboard' %}">Dashboard</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="site-main" id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__left">
+        <small>&copy; {% now "Y" %} News Analysis</small>
+      </div>
+      <div class="site-footer__right">
+        <small>Built with Django</small>
+      </div>
+    </div>
+  </footer>
+
+  <script defer src="{% static 'core/js/app.js' %}"></script>
+
+  {% block extra_scripts %}{% endblock %}
+
+</body>
+</html>

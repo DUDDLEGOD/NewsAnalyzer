@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title_tag %}Dashboard{% endblock title_tag %}
+
+{% block content %}
+<section class="container">
+  <header class="landing__header">
+    <h1 class="landing__title">Analysis Dashboard</h1>
+    <p class="landing__subtitle">Browse all previously analyzed articles.</p>
+  </header>
+
+  <div class="dashboard-grid">
+    {% for article in articles %}
+    <a href="{% url 'article_detail' article.pk %}" class="dashboard-card">
+      <div class="card-header">
+        <h3>{{ article.title|truncatechars:100 }}</h3>
+        {% if article.source %}
+          <span class="source">{{ article.source.name|default:article.source.domain }}</span>
+        {% endif %}
+      </div>
+
+      <p class="card-snippet">
+        {{ article.get_snippet|default:article.summary|truncatechars:150 }}
+      </p>
+
+      <div class="card-meta">
+        <div class="meta-item">
+          <span class="meta-item__label">Score</span>
+          {% with score=article.credibility_score|floatformat:1 %}
+            <span class="meta-item__value {% if score >= 7.5 %}meta-item__value--good{% elif score >= 4 %}meta-item__value--mid{% else %}meta-item__value--bad{% endif %}">
+              {{ score }}/10
+            </span>
+          {% endwith %}
+        </div>
+        <div class="meta-item">
+          <span class="meta-item__label">Sentiment</span>
+          <span class="meta-item__value">{{ article.sentiment.label|default:article.sentiment|capfirst|default:"N/A" }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-item__label">Published</span>
+          <span class="meta-item__value">{{ article.published_at|date:"M d, Y"|default:"Unknown" }}</span>
+        </div>
+      </div>
+    </a>
+    {% empty %}
+    <div class="analyze-card">
+      <div class="card-body">
+        <h3>No Articles Analyzed</h3>
+        <p>No articles found. Go to the <a href="{% url 'home' %}" style="text-decoration:underline;">homepage</a> to analyze your first one!</p>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

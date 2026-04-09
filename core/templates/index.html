@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title_tag %}Home{% endblock title_tag %}
+{% block meta_description %}Upload an image, paste text, or provide a link — our pipeline extracts, checks, and summarizes news instantly.{% endblock meta_description %}
+
+{% block content %}
+<section class="container landing">
+  <header class="landing__header">
+    <h1 class="landing__title">Analyze News Instantly</h1>
+    <p class="landing__subtitle">Upload an image, paste text, or provide a link — our pipeline extracts, checks, and summarizes.</p>
+  </header>
+
+  {% if messages %}
+    <div class="messages" role="status" aria-live="polite">
+      {% for message in messages %}
+        <div class="message-item">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <div class="analyze-grid">
+    <div class="analyze-card">
+      <figure class="card-media">
+        <img src="{% static 'core/img/image_graphic.jpg' %}" alt="Image input graphic">
+      </figure>
+
+      <div class="card-body">
+        <h3>Analyze Image</h3>
+        <p>Upload an image — text will be extracted via OCR before analysis.</p>
+
+        <form method="post" enctype="multipart/form-data" action="{% url 'home' %}">
+          {% csrf_token %}
+          <input type="hidden" name="input_type" value="image">
+          <label class="file-input" for="image_file">
+            <input id="image_file" name="image_file" type="file" accept="image/*" required>
+          </label>
+
+          <div class="form-row">
+            <button class="btn" type="submit">Analyze Image</button>
+            <div class="preview" id="image-preview" aria-hidden="true"></div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="analyze-card">
+      <figure class="card-media">
+        <img src="{% static 'core/img/text_graphic.jpg' %}" alt="Text input graphic">
+      </figure>
+
+      <div class="card-body">
+        <h3>Analyze Text</h3>
+        <p>Paste the article text directly for quick analysis.</p>
+
+        <form method="post" action="{% url 'home' %}">
+          {% csrf_token %}
+          <input type="hidden" name="input_type" value="text">
+          <textarea name="text_input" rows="8" placeholder="Paste article text here..." required>{{ request.POST.text_input }}</textarea>
+
+          <div class="form-row">
+            <button class="btn" type="submit">Analyze Text</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="analyze-card">
+      <figure class="card-media">
+        <img src="{% static 'core/img/link_graphic.jpg' %}" alt="Link input graphic">
+      </figure>
+
+      <div class="card-body">
+        <h3>Analyze Link</h3>
+        <p>Provide a URL — the system will fetch and evaluate the article.</p>
+
+        <form method="post" action="{% url 'home' %}">
+          {% csrf_token %}
+          <input type="hidden" name="input_type" value="link">
+          <input type="url" name="url" placeholder="https://example.com/article" value="{{ request.POST.url }}" required>
+
+          <div class="form-row">
+            <button class="btn" type="submit">Analyze Link</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

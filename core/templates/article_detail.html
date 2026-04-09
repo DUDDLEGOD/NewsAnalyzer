@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title_tag %}{{ article.title|truncatechars:60 }}{% endblock title_tag %}
+
+{% block content %}
+<section class="container article-detail">
+
+  <article class="article-main">
+    <header class="article-header">
+      <h1>{{ article.title }}</h1>
+      <div class="article-meta">
+        {% if article.source %}
+          <span>From: <strong>{{ article.source.name|default:article.source.domain }}</strong></span>
+        {% endif %}
+        {% if article.published_at %}
+          <span>Published: <strong>{{ article.published_at|date:"M d, Y" }}</strong></span>
+        {% endif %}
+        <span>Analyzed: <strong>{{ article.scraped_at|date:"M d, Y" }}</strong></span>
+      </div>
+    </header>
+
+    {% if article.summary %}
+      <div class="article-summary">
+        <strong>Pipeline Summary:</strong> {{ article.summary }}
+      </div>
+    {% endif %}
+
+    <p class="article-body">{{ article.body|linebreaks }}</p>
+  </article>
+
+  <aside class="article-sidebar">
+
+    <div class="analysis-box">
+      <h3>Key Metrics</h3>
+      <div class="metrics-grid">
+        <div class="meta-item">
+          <span class="meta-item__label">Credibility Score</span>
+          {% with score=article.credibility_score|floatformat:1 %}
+            <span class="meta-item__value {% if score >= 7.5 %}meta-item__value--good{% elif score >= 4 %}meta-item__value--mid{% else %}meta-item__value--bad{% endif %}">
+              {{ score }}/10
+            </span>
+          {% endwith %}
+        </div>
+        <div class="meta-item">
+          <span class="meta-item__label">Sentiment</span>
+          <span class="meta-item__value">{{ article.sentiment.label|default:article.sentiment|capfirst|default:"N/A" }}</span>
+        </div>
+      </div>
+    </div>
+
+    {% if article.analysis.checks.reasons %}
+      <div class="analysis-box">
+        <h3 style="margin-bottom: 1rem;">Analysis Status</h3>
+        <ul class="analysis-status-list">
+          <li>Base Score: <strong>{{ article.analysis.checks.raw_score|floatformat:1|default:7.5 }}</strong></li>
+          {% for reason in article.analysis.checks.reasons %}
+            <li>{{ reason }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    {% endif %}
+
+    <div class="analysis-box">
+      <h3>Generate AI Synthesis</h3>
+      <p style="font-size:0.9rem; color:var(--muted); margin-top:0;">Click to generate a new summary based on all analysis data.</p>
+      <button id="generate-summary-btn" class="btn" data-article-id="{{ article.pk }}" data-url="{% url 'api_generate_summary' %}">
+        Generate AI Summary
+      </button>
+      <div id="ai-summary-output" aria-live="polite"></div>
+    </div>
+
+    <div class="analysis-box" id="analysis-tabs">
+      <nav class="tab-nav">
+        {% if article.claims.all %}
+          <button class="tab-nav__btn active" data-tab="claims">Claims</button>
+        {% endif %}
+        {% if article.analysis.entities %}
+          <button class="tab-nav__btn {% if not article.claims.all %}active{% endif %}" data-tab="entities">Entities</button>
+        {% endif %}
+        {% if article.analysis.topics %}
+          <button class="tab-nav__btn {% if not article.claims.all and not article.analysis.entities %}active{% endif %}" data-tab="topics">Topics</button>
+        {% endif %}
+      </nav>
+
+      {% if article.claims.all %}
+      <div class="tab-content active" id="claims-tab">
+        <ul class="analysis-list">
+          {% for claim in article.claims.all %}
+            <li>
+              <span class="claim-text">{{ claim.text }}</span>
+              <span class="claim-meta">
+                Status: <strong>{{ claim.verification|capfirst }}</strong> (Confidence: {{ claim.confidence|floatformat:2 }})
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if article.analysis.entities %}
+      <div class="tab-content {% if not article.claims.all %}active{% endif %}" id="entities-tab">
+        <ul class="analysis-list">
+          {% for entity in article.analysis.entities %}
+            <li>
+              {{ entity.text }}
+              <span class="entity-type">({{ entity.type|default:"ENTITY" }})</span>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if article.analysis.topics %}
+      <div class="tab-content {% if not article.claims.all and not article.analysis.entities %}active{% endif %}" id="topics-tab">
+        <ul class="analysis-list">
+          {% for topic in article.analysis.topics %}
+            <li>
+              {{ topic.label }} (Score: {{ topic.score|floatformat:2 }})
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+    </div>
+
+  </aside>
+
+</section>
+{% endblock %}
